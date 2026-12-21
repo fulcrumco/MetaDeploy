@@ -84,3 +84,4 @@ venv/
 wheels/
 yarn-error.log
 sfdx/
+sfcli/node_modules/

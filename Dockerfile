@@ -1,6 +1,6 @@
 ARG BUILD_ENV=development
 ARG PROD_ASSETS
-FROM node:22 AS node_base
+FROM node:26 AS node_base
 FROM python:3.11
 
 # ARGs declared before the first FROM are only in scope for FROM lines
@@ -8,15 +8,14 @@ FROM python:3.11
 ARG BUILD_ENV=development
 ARG PROD_ASSETS
 
-# Node, npm, and yarn (matching production: heroku-26 runs Python 3.11 + Node 22)
+# Node, npm, and yarn (matching production: heroku-26 runs Python 3.11 + Node 26)
 COPY --from=node_base /usr/local/lib/node_modules /usr/local/lib/node_modules
 COPY --from=node_base /usr/local/bin/node /usr/local/bin/node
-COPY --from=node_base /opt/yarn-* /opt/yarn
-RUN ln -s /usr/local/lib/node_modules/corepack/dist/corepack.js /usr/local/bin/corepack
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
-RUN ln -s /opt/yarn/bin/yarn /usr/local/bin/yarn
-RUN ln -s /opt/yarn/bin/yarnpkg /usr/local/bin/yarnpkg
+# Node 26 images no longer bundle Yarn 1 or corepack, so install the Yarn 1 launcher
+# from npm instead (.dockerignore keeps .yarnrc and .yarn/ out of the image).
+RUN npm install --global yarn@1.22.22
 RUN node --version && npm --version && yarn --version
 
 # System setup:
@@ -33,8 +32,11 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV DJANGO_SETTINGS_MODULE=config.settings.production
 
-# Install sfdx
-RUN npm install --location=global sfdx-cli --ignore-scripts
+# Salesforce CLI, pinned in sfcli/ and run on this image's Node. It lives
+# outside /app because docker-compose bind-mounts the checkout over /app.
+COPY ./sfcli/package.json ./sfcli/package-lock.json /opt/sfcli/
+RUN npm ci --prefix /opt/sfcli --omit=dev --no-audit --no-fund
+ENV PATH="/opt/sfcli/node_modules/.bin:${PATH}"
 
 # Python requirements:
 COPY ./requirements requirements

@@ -27,7 +27,8 @@ runs:
       shell: bash
       # Avoid using ${{ github.event.* }} because it's unavailable during scheduled runs
       run: |
-        echo "TAG=$GITHUB_REF_NAME:latest" >> $GITHUB_ENV
+        # Docker image names must be lowercase, and ticket branches are not.
+        echo "TAG=${GITHUB_REF_NAME,,}:latest" >> $GITHUB_ENV
         echo "REPO=$(cut -d / -f2 <<< ${{ github.repository }})" >> $GITHUB_ENV
     - uses: docker/setup-buildx-action@v3
     - name: Build
