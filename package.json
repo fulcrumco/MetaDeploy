@@ -49,7 +49,7 @@
     "storybook": "start-storybook -p 6006 --ci",
     "build-storybook": "build-storybook",
     "deploy-storybook": "storybook-to-ghpages --out=storybook-static --source-branch=main --branch=storybook",
-    "heroku-postbuild": "yarn prod"
+    "heroku-postbuild": "yarn prod && npm ci --prefix sfcli --omit=dev --no-audit --no-fund"
   },
   "dependencies": {
     "@react-hook/window-scroll": "^1.3.0",

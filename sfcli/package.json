@@ -1,0 +1,12 @@
+{
+  "name": "metadeploy-sf-cli",
+  "private": true,
+  "description": "Salesforce CLI that CumulusCI calls during plan installs (sf project convert source). Installed from npm so it runs on the app's Node instead of the Node bundled in Salesforce's installer. Keep the version pinned and bump it deliberately.",
+  "license": "BSD-3-Clause",
+  "engines": {
+    "node": "^26.15.1"
+  },
+  "dependencies": {
+    "@salesforce/cli": "2.162.7"
+  }
+}

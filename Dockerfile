@@ -32,8 +32,11 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV DJANGO_SETTINGS_MODULE=config.settings.production
 
-# Install sfdx
-RUN npm install --location=global sfdx-cli --ignore-scripts
+# Salesforce CLI, pinned in sfcli/ and run on this image's Node. It lives
+# outside /app because docker-compose bind-mounts the checkout over /app.
+COPY ./sfcli/package.json ./sfcli/package-lock.json /opt/sfcli/
+RUN npm ci --prefix /opt/sfcli --omit=dev --no-audit --no-fund
+ENV PATH="/opt/sfcli/node_modules/.bin:${PATH}"
 
 # Python requirements:
 COPY ./requirements requirements
